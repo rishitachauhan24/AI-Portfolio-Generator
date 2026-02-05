@@ -25,7 +25,9 @@ def enhance_text_with_ai(text, field_type):
         if field_type == "about":
             enhanced = f"Passionate professional with expertise in {text}. Dedicated to continuous learning and innovation."
         elif field_type == "skills":
-            enhanced = text.title()
+            # Format skills properly - capitalize and clean up
+            skills_list = [skill.strip().title() for skill in text.split(',') if skill.strip()]
+            enhanced = ', '.join(skills_list)
         elif field_type == "project_description":
             enhanced = f"Developed {text}. Implemented best practices and modern technologies to ensure optimal performance."
         else:
@@ -33,6 +35,7 @@ def enhance_text_with_ai(text, field_type):
         
         return enhanced
     except Exception as e:
+        print(f"Enhancement error: {e}")
         return text
 
 # OpenAI Integration (Optional - requires API key)
@@ -42,24 +45,7 @@ def enhance_with_openai(text, field_type):
     Uncomment and configure when you have API key
     """
     try:
-        # Uncomment below when you have OpenAI API key
-        # import openai
-        # openai.api_key = "your-api-key-here"
-        
-        # prompts = {
-        #     "about": f"Make this 'About Me' section professional and engaging: {text}",
-        #     "skills": f"Format these skills professionally: {text}",
-        #     "project": f"Make this project description professional: {text}",
-        #     "experience": f"Enhance this work experience description: {text}"
-        # }
-        
-        # response = openai.ChatCompletion.create(
-        #     model="gpt-3.5-turbo",
-        #     messages=[{"role": "user", "content": prompts.get(field_type, text)}],
-        #     max_tokens=200
-        # )
-        # return response.choices[0].message.content.strip()
-        
+       
         return enhance_text_with_ai(text, field_type)
     except:
         return enhance_text_with_ai(text, field_type)
@@ -73,8 +59,20 @@ def enhance_text():
     """API endpoint to enhance text using AI"""
     try:
         data = request.json
+        if not data:
+            return jsonify({
+                'success': False,
+                'error': 'No data provided'
+            }), 400
+            
         text = data.get('text', '')
         field_type = data.get('field_type', 'general')
+        
+        if not text:
+            return jsonify({
+                'success': False,
+                'error': 'No text provided'
+            }), 400
         
         enhanced_text = enhance_with_openai(text, field_type)
         
@@ -84,6 +82,7 @@ def enhance_text():
             'enhanced': enhanced_text
         })
     except Exception as e:
+        print(f"Error in enhance_text: {e}")
         return jsonify({
             'success': False,
             'error': str(e)

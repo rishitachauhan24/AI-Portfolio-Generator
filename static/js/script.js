@@ -140,21 +140,50 @@ async function enhanceText(fieldType) {
             })
         });
         
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
         const data = await response.json();
         
         if (data.success) {
             field.value = data.enhanced;
             field.style.borderColor = 'var(--success-color)';
+            showMessage('Text enhanced successfully!', 'success');
             setTimeout(() => {
                 field.style.borderColor = 'var(--border-color)';
             }, 2000);
+        } else {
+            throw new Error(data.error || 'Enhancement failed');
         }
     } catch (error) {
         console.error('Enhancement error:', error);
-        alert('AI Enhancement error occurred. Please try again.');
+        showMessage('AI Enhancement error: ' + error.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Show message to user
+function showMessage(message, type) {
+    const existingMessage = document.querySelector('.message-toast');
+    if (existingMessage) {
+        existingMessage.remove();
     }
     
-    hideLoading();
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message-toast ${type}`;
+    messageDiv.textContent = message;
+    document.body.appendChild(messageDiv);
+    
+    setTimeout(() => {
+        messageDiv.classList.add('show');
+    }, 100);
+    
+    setTimeout(() => {
+        messageDiv.classList.remove('show');
+        setTimeout(() => messageDiv.remove(), 300);
+    }, 3000);
 }
 
 // Collect Form Data
@@ -252,25 +281,76 @@ function closePreview() {
 // Generate Portfolio HTML
 function generatePortfolioHTML(data) {
     const themes = {
-        modern: {
-            primaryColor: '#667eea',
-            secondaryColor: '#764ba2',
-            bgColor: '#f9fafb'
+        professional: {
+            primaryColor: '#2563eb',
+            secondaryColor: '#1e40af',
+            accentColor: '#3b82f6',
+            bgColor: '#f8fafc',
+            textColor: '#1e293b'
+        },
+        elegant: {
+            primaryColor: '#6366f1',
+            secondaryColor: '#4f46e5',
+            accentColor: '#818cf8',
+            bgColor: '#fafafa',
+            textColor: '#18181b'
+        },
+        techpro: {
+            primaryColor: '#0891b2',
+            secondaryColor: '#0e7490',
+            accentColor: '#06b6d4',
+            bgColor: '#f0fdfa',
+            textColor: '#134e4a'
         },
         classic: {
-            primaryColor: '#1e3a8a',
+            primaryColor: '#64748b',
+            secondaryColor: '#475569',
+            accentColor: '#94a3b8',
+            bgColor: '#ffffff',
+            textColor: '#334155'
+        },
+        // Backward compatibility
+        corporate: {
+            primaryColor: '#2563eb',
             secondaryColor: '#1e40af',
-            bgColor: '#f0f9ff'
+            accentColor: '#3b82f6',
+            bgColor: '#f8fafc',
+            textColor: '#1e293b'
+        },
+        executive: {
+            primaryColor: '#6366f1',
+            secondaryColor: '#4f46e5',
+            accentColor: '#818cf8',
+            bgColor: '#fafafa',
+            textColor: '#18181b'
+        },
+        tech: {
+            primaryColor: '#0891b2',
+            secondaryColor: '#0e7490',
+            accentColor: '#06b6d4',
+            bgColor: '#f0fdfa',
+            textColor: '#134e4a'
         },
         minimal: {
-            primaryColor: '#374151',
-            secondaryColor: '#1f2937',
-            bgColor: '#ffffff'
+            primaryColor: '#64748b',
+            secondaryColor: '#475569',
+            accentColor: '#94a3b8',
+            bgColor: '#ffffff',
+            textColor: '#334155'
+        },
+        modern: {
+            primaryColor: '#2563eb',
+            secondaryColor: '#1e40af',
+            accentColor: '#3b82f6',
+            bgColor: '#f8fafc',
+            textColor: '#1e293b'
         },
         creative: {
-            primaryColor: '#ec4899',
-            secondaryColor: '#8b5cf6',
-            bgColor: '#fdf4ff'
+            primaryColor: '#0891b2',
+            secondaryColor: '#0e7490',
+            accentColor: '#06b6d4',
+            bgColor: '#f0fdfa',
+            textColor: '#134e4a'
         }
     };
     
@@ -282,8 +362,8 @@ function generatePortfolioHTML(data) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${data.name} - Portfolio</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>${data.name} - Professional Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -293,246 +373,311 @@ function generatePortfolioHTML(data) {
         }
         
         body {
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: ${theme.bgColor};
-            color: #333;
-            line-height: 1.6;
+            color: ${theme.textColor};
+            line-height: 1.7;
+            font-size: 15px;
         }
         
         .container {
-            max-width: 1200px;
+            max-width: 1100px;
             margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 40px rgba(0,0,0,0.08);
         }
         
-        /* Header Section */
+        /* Header Section - Resume Style */
         .header {
             background: linear-gradient(135deg, ${theme.primaryColor} 0%, ${theme.secondaryColor} 100%);
             color: white;
-            padding: 80px 40px;
-            text-align: center;
+            padding: 50px 60px;
+            position: relative;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 40px;
         }
         
         .profile-photo {
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
+            width: 140px;
+            height: 140px;
+            border-radius: 8px;
             object-fit: cover;
-            border: 5px solid white;
-            margin-bottom: 20px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            border: 4px solid rgba(255,255,255,0.3);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+        
+        .header-text {
+            flex: 1;
         }
         
         .header h1 {
-            font-size: 48px;
-            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            margin-bottom: 8px;
             font-weight: 700;
+            letter-spacing: -0.5px;
         }
         
         .header .title {
-            font-size: 24px;
+            font-size: 20px;
             opacity: 0.95;
-            font-weight: 300;
+            font-weight: 400;
+            margin-bottom: 20px;
+            letter-spacing: 0.3px;
         }
         
         .contact-info {
-            margin-top: 20px;
             display: flex;
-            justify-content: center;
-            gap: 30px;
+            gap: 25px;
             flex-wrap: wrap;
+            font-size: 14px;
         }
         
         .contact-info a {
-            color: white;
+            color: rgba(255,255,255,0.95);
             text-decoration: none;
             display: flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
         }
         
         .contact-info a:hover {
-            transform: translateY(-2px);
+            color: white;
+            transform: translateX(2px);
+        }
+        
+        .contact-info i {
             opacity: 0.8;
         }
         
-        /* Section Styles */
+        /* Section Styles - Resume Professional */
         .section {
-            padding: 60px 40px;
+            padding: 50px 60px;
+            border-bottom: 1px solid #e5e7eb;
         }
         
-        .section:nth-child(even) {
-            background: white;
+        .section:last-of-type {
+            border-bottom: none;
         }
         
         .section-title {
-            font-size: 32px;
+            font-size: 24px;
             margin-bottom: 30px;
             color: ${theme.primaryColor};
-            text-align: center;
+            font-weight: 700;
             position: relative;
-            padding-bottom: 15px;
+            padding-bottom: 12px;
+            letter-spacing: -0.3px;
         }
         
         .section-title:after {
             content: '';
             position: absolute;
             bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(135deg, ${theme.primaryColor} 0%, ${theme.secondaryColor} 100%);
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: ${theme.primaryColor};
             border-radius: 2px;
         }
         
         /* About Section */
         .about-content {
-            max-width: 800px;
-            margin: 0 auto;
-            text-align: center;
-            font-size: 18px;
+            font-size: 16px;
             line-height: 1.8;
-            color: #555;
+            color: #4b5563;
+            max-width: 900px;
         }
         
-        /* Skills Section */
+        /* Skills Section - Resume Grid */
         .skills-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 20px;
-            max-width: 900px;
-            margin: 0 auto;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
         }
         
         .skill-item {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
+            background: ${theme.bgColor};
+            padding: 14px 18px;
+            border-radius: 6px;
             text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
+            font-weight: 500;
+            color: ${theme.primaryColor};
+            border: 1px solid ${theme.accentColor}40;
+            transition: all 0.2s ease;
+            font-size: 14px;
         }
         
         .skill-item:hover {
-            transform: translateY(-5px);
+            background: ${theme.primaryColor};
+            color: white;
             border-color: ${theme.primaryColor};
-            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px ${theme.primaryColor}30;
         }
         
-        .skill-item i {
-            font-size: 32px;
-            color: ${theme.primaryColor};
-            margin-bottom: 10px;
-        }
-        
-        /* Education & Experience */
+        /* Education & Experience Timeline */
         .timeline {
-            max-width: 900px;
-            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
         }
         
         .timeline-item {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            border-left: 4px solid ${theme.primaryColor};
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: ${theme.bgColor};
+            padding: 24px;
+            border-radius: 8px;
+            border-left: 3px solid ${theme.primaryColor};
+            transition: all 0.2s ease;
+        }
+        
+        .timeline-item:hover {
+            border-left-width: 5px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
         }
         
         .timeline-item h3 {
-            color: ${theme.primaryColor};
-            margin-bottom: 8px;
-            font-size: 22px;
+            color: ${theme.textColor};
+            margin-bottom: 6px;
+            font-size: 18px;
+            font-weight: 600;
         }
         
         .timeline-item .subtitle {
-            color: #666;
-            margin-bottom: 5px;
+            color: ${theme.primaryColor};
+            margin-bottom: 6px;
             font-weight: 500;
+            font-size: 15px;
         }
         
         .timeline-item .date {
-            color: #999;
-            font-size: 14px;
-            margin-bottom: 10px;
+            color: #9ca3af;
+            font-size: 13px;
+            margin-bottom: 12px;
+            font-weight: 500;
         }
         
-        /* Projects */
+        .timeline-item .description {
+            color: #6b7280;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+        
+        /* Projects Section */
         .projects-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
         }
         
         .project-card {
-            background: white;
-            border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: ${theme.bgColor};
+            border-radius: 8px;
+            padding: 28px;
+            border: 1px solid #e5e7eb;
             transition: all 0.3s ease;
         }
         
         .project-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            border-color: ${theme.primaryColor};
         }
         
         .project-card h3 {
-            color: ${theme.primaryColor};
-            margin-bottom: 15px;
-            font-size: 22px;
+            color: ${theme.textColor};
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
         }
         
-        .project-card p {
-            color: #555;
-            margin-bottom: 15px;
-            line-height: 1.6;
+        .project-card .description {
+            color: #6b7280;
+            margin-bottom: 16px;
+            line-height: 1.7;
+            font-size: 14px;
         }
         
         .project-tech {
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 15px;
+            display: inline-block;
+            background: ${theme.primaryColor}15;
+            color: ${theme.primaryColor};
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 14px;
             font-weight: 500;
         }
         
         .project-link {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             color: ${theme.primaryColor};
             text-decoration: none;
             font-weight: 500;
-            transition: all 0.3s ease;
+            font-size: 14px;
+            transition: all 0.2s ease;
         }
         
         .project-link:hover {
+            gap: 8px;
             color: ${theme.secondaryColor};
         }
         
         /* Footer */
         .footer {
-            background: #1f2937;
-            color: white;
+            background: #f9fafb;
+            color: #6b7280;
             text-align: center;
             padding: 30px;
+            font-size: 14px;
+        }
+        
+        @media print {
+            .container {
+                box-shadow: none;
+            }
+            .project-card, .timeline-item {
+                page-break-inside: avoid;
+            }
         }
         
         @media (max-width: 768px) {
+            .header {
+                padding: 40px 30px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
             .header h1 {
                 font-size: 32px;
             }
             
             .section {
-                padding: 40px 20px;
+                padding: 40px 30px;
             }
             
             .contact-info {
                 flex-direction: column;
-                gap: 15px;
+                align-items: center;
+                gap: 12px;
+            }
+            
+            .skills-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -541,34 +686,69 @@ function generatePortfolioHTML(data) {
     <div class="container">
         <!-- Header -->
         <header class="header">
-            ${data.photo ? `<img src="${data.photo}" alt="${data.name}" class="profile-photo">` : ''}
-            <h1>${data.name}</h1>
-            <p class="title">${data.title}</p>
-            <div class="contact-info">
-                ${data.email ? `<a href="mailto:${data.email}"><i class="fas fa-envelope"></i> ${data.email}</a>` : ''}
-                ${data.phone ? `<a href="tel:${data.phone}"><i class="fas fa-phone"></i> ${data.phone}</a>` : ''}
-                ${data.linkedin ? `<a href="${data.linkedin}" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>` : ''}
-                ${data.github ? `<a href="${data.github}" target="_blank"><i class="fab fa-github"></i> GitHub</a>` : ''}
+            <div class="header-content">
+                ${data.photo ? `<img src="${data.photo}" alt="${data.name}" class="profile-photo">` : ''}
+                <div class="header-text">
+                    <h1>${data.name}</h1>
+                    <p class="title">${data.title}</p>
+                    <div class="contact-info">
+                        ${data.email ? `<a href="mailto:${data.email}"><i class="fas fa-envelope"></i>${data.email}</a>` : ''}
+                        ${data.phone ? `<a href="tel:${data.phone}"><i class="fas fa-phone"></i>${data.phone}</a>` : ''}
+                        ${data.linkedin ? `<a href="${data.linkedin}" target="_blank"><i class="fab fa-linkedin"></i>LinkedIn</a>` : ''}
+                        ${data.github ? `<a href="${data.github}" target="_blank"><i class="fab fa-github"></i>GitHub</a>` : ''}
+                    </div>
+                </div>
             </div>
         </header>
         
         <!-- About Section -->
         <section class="section">
-            <h2 class="section-title">About Me</h2>
+            <h2 class="section-title">Professional Summary</h2>
             <div class="about-content">
-                <p>${data.about}</p>
+                ${data.about}
             </div>
         </section>
         
         <!-- Skills Section -->
         ${data.skills.length > 0 ? `
         <section class="section">
-            <h2 class="section-title">Skills</h2>
+            <h2 class="section-title">Core Competencies</h2>
             <div class="skills-grid">
                 ${data.skills.map(skill => `
-                    <div class="skill-item">
-                        <i class="fas fa-code"></i>
-                        <p>${skill}</p>
+                    <div class="skill-item">${skill.trim()}</div>
+                `).join('')}
+            </div>
+        </section>
+        ` : ''}
+        
+        <!-- Experience Section -->
+        ${data.experience.length > 0 ? `
+        <section class="section">
+            <h2 class="section-title">Professional Experience</h2>
+            <div class="timeline">
+                ${data.experience.map(exp => `
+                    <div class="timeline-item">
+                        <h3>${exp.position}</h3>
+                        <p class="subtitle">${exp.company}</p>
+                        <p class="date">${exp.duration}</p>
+                        ${exp.description ? `<p class="description">${exp.description}</p>` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        </section>
+        ` : ''}
+        
+        <!-- Projects Section -->
+        ${data.projects.length > 0 ? `
+        <section class="section">
+            <h2 class="section-title">Key Projects</h2>
+            <div class="projects-grid">
+                ${data.projects.map(project => `
+                    <div class="project-card">
+                        <h3>${project.name}</h3>
+                        <p class="description">${project.description}</p>
+                        ${project.technologies ? `<span class="project-tech">${project.technologies}</span>` : ''}
+                        ${project.link ? `<a href="${project.link}" class="project-link" target="_blank">View Project <i class="fas fa-arrow-right"></i></a>` : ''}
                     </div>
                 `).join('')}
             </div>
@@ -590,46 +770,11 @@ function generatePortfolioHTML(data) {
             </div>
         </section>
         ` : ''}
-        
-        <!-- Projects Section -->
-        ${data.projects.length > 0 ? `
-        <section class="section">
-            <h2 class="section-title">Projects</h2>
-            <div class="projects-grid">
-                ${data.projects.map(project => `
-                    <div class="project-card">
-                        <h3>${project.name}</h3>
-                        <p>${project.description}</p>
-                        ${project.technologies ? `<p class="project-tech"><strong>Tech:</strong> ${project.technologies}</p>` : ''}
-                        ${project.link ? `<a href="${project.link}" class="project-link" target="_blank">View Project <i class="fas fa-external-link-alt"></i></a>` : ''}
-                    </div>
-                `).join('')}
-            </div>
-        </section>
-        ` : ''}
-        
-        <!-- Experience Section -->
-        ${data.experience.length > 0 ? `
-        <section class="section">
-            <h2 class="section-title">Experience</h2>
-            <div class="timeline">
-                ${data.experience.map(exp => `
-                    <div class="timeline-item">
-                        <h3>${exp.position}</h3>
-                        <p class="subtitle">${exp.company}</p>
-                        <p class="date">${exp.duration}</p>
-                        <p>${exp.description}</p>
-                    </div>
-                `).join('')}
-            </div>
-        </section>
-        ` : ''}
     </div>
     
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; ${new Date().getFullYear()} ${data.name}. All rights reserved.</p>
-        <p style="margin-top: 10px; font-size: 14px; opacity: 0.8;">Made with AI Portfolio Generator</p>
+        <p>&copy; ${new Date().getFullYear()} ${data.name}. Professional Portfolio</p>
     </footer>
 </body>
 </html>
@@ -676,19 +821,39 @@ function downloadHTML() {
 
 // Download as PDF
 function downloadPDF() {
-    alert('PDF Download feature coming soon! For now, download HTML.');
-    // You can integrate html2pdf.js library here
-    /*
     const element = document.getElementById('previewContainer');
+    
+    if (!element || !element.innerHTML.trim()) {
+        alert('Please generate a preview first!');
+        return;
+    }
+    
+    showLoading();
+    
     const opt = {
-        margin: 0,
-        filename: `${portfolioData.name}_Portfolio.pdf`,
+        margin: [0.5, 0.5, 0.5, 0.5],
+        filename: `${portfolioData.name || 'Portfolio'}_Portfolio.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        html2canvas: { 
+            scale: 2,
+            useCORS: true,
+            logging: false
+        },
+        jsPDF: { 
+            unit: 'in', 
+            format: 'a4', 
+            orientation: 'portrait' 
+        }
     };
-    html2pdf().set(opt).from(element).save();
-    */
+    
+    html2pdf().set(opt).from(element).save().then(() => {
+        hideLoading();
+        showMessage('PDF downloaded successfully!', 'success');
+    }).catch((error) => {
+        hideLoading();
+        console.error('PDF generation error:', error);
+        showMessage('Error generating PDF. Please try again.', 'error');
+    });
 }
 
 // Loading Functions

@@ -310,30 +310,129 @@ input[type="file"] {
 
 .theme-preview {
     width: 100%;
-    height: 80px;
-    border-radius: 8px;
-    margin-bottom: 10px;
+    height: 100px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.modern-preview {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+.preview-header {
+    height: 35%;
+    width: 100%;
+}
+
+.preview-content {
+    height: 65%;
+    width: 100%;
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+}
+
+.preview-content::before,
+.preview-content::after {
+    content: '';
+    flex: 1;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+}
+
+.professional-preview {
+    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+}
+
+.professional-preview .preview-header {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.elegant-preview {
+    background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+}
+
+.elegant-preview .preview-header {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.techpro-preview {
+    background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+}
+
+.techpro-preview .preview-header {
+    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
 }
 
 .classic-preview {
-    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+}
+
+.classic-preview .preview-header {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+}
+
+/* Backward compatibility */
+.corporate-preview {
+    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+}
+
+.corporate-preview .preview-header {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.executive-preview {
+    background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+}
+
+.executive-preview .preview-header {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.tech-preview {
+    background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+}
+
+.tech-preview .preview-header {
+    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
 }
 
 .minimal-preview {
-    background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+    background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+}
+
+.minimal-preview .preview-header {
+    background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+}
+
+.modern-preview {
+    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+}
+
+.modern-preview .preview-header {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
 }
 
 .creative-preview {
-    background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+    background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+}
+
+.creative-preview .preview-header {
+    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
 }
 
 .theme-option span {
-    font-weight: 500;
+    font-weight: 600;
     color: var(--dark-color);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.theme-option small {
+    font-size: 11px;
+    color: #6b7280;
+    display: block;
+    font-weight: 400;
 }
 
 /* Form Actions */
@@ -468,4 +567,45 @@ input[type="file"] {
     .preview-actions .btn {
         width: 100%;
     }
+}
+
+/* Message Toast */
+.message-toast {
+    position: fixed;
+    top: 20px;
+    right: -400px;
+    background: white;
+    padding: 16px 24px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    transition: right 0.3s ease;
+    max-width: 350px;
+}
+
+.message-toast.show {
+    right: 20px;
+}
+
+.message-toast.success {
+    border-left: 4px solid var(--success-color);
+    color: var(--success-color);
+}
+
+.message-toast.error {
+    border-left: 4px solid var(--danger-color);
+    color: var(--danger-color);
+}
+
+.message-toast::before {
+    content: '✓';
+    font-size: 20px;
+}
+
+.message-toast.error::before {
+    content: '✕';
 }
